@@ -219,12 +219,12 @@ def test_race_times_show_pace_and_adjusted_time():
     from xcapp.web import create_app
     app = create_app()
     me = TestClient(app).get("/a/t-rt").text
-    assert "16:40.0" in me and "5:22/mi" in me and f"Adj. {fmt_time(adj)}" in me
+    assert "16:40.0" in me and "5:22/mi" in me and f"Adj. {fmt_time(adj)} · {fmt_time(round(adj / (5000 / 1609.344)))[:-2]}/mi" in me   # adjusted time and pace
     c = TestClient(app, follow_redirects=False)
     csrf = re.search(r'name="csrf" value="([^"]+)"', c.get("/login").text).group(1)
     c.post("/login", data={"csrf": csrf, "username": "coach9", "password": "correct-horse-1"})
     page = c.get(f"/athletes/{aid}").text
-    assert "<b>16:40.0</b>" in page and "5:22/mi" in page and f"Adj. {fmt_time(adj)}" in page
+    assert "<b>16:40.0</b>" in page and "5:22/mi" in page and f"Adj. {fmt_time(adj)} · {fmt_time(round(adj / (5000 / 1609.344)))[:-2]}/mi" in page
     races = c.get("/races?season=all").text                       # races page: adjusted time and pace in their own column
     assert "<b>16:40.0</b>" in races and "5:22/mi" in races and "Adj. " not in races
     row = races[races.index("<b>16:40.0</b>"):]
