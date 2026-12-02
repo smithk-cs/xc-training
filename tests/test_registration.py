@@ -14,6 +14,18 @@ from xcapp.models import Athlete, DivisionAthlete, MeetEntry, MeetResponse, Race
 from xcapp.security import hash_password
 
 
+@pytest.fixture(autouse=True)
+def mid_season(monkeypatch):
+    """These tests put meets a week or two ahead of "today": keep today in the middle of a cross country season, so a
+    run in early December doesn't land the meets in track season (where XC season bests don't count)."""
+    from xcapp import config
+    monkeypatch.setenv("AS_OF_DATE", "2026-10-15")
+    config.reload_settings()
+    yield
+    monkeypatch.delenv("AS_OF_DATE")
+    config.reload_settings()
+
+
 @pytest.fixture
 def app():
     db = SessionLocal()
