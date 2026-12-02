@@ -71,6 +71,7 @@
     </div>
     <div>
       <h3>Most improved: top 5</h3>
+      <p class="small" style="margin:0 0 6px"><a href="/races/awards/compare?team={{ team }}&amp;season={{ season.school_year }}">Every athlete, last season vs this season ›</a></p>
       {% if c.improved %}<table class="list compact">
         <thead><tr><th>#</th><th>Athlete</th><th class="num">{{ 'Best mile pace, last season → this' if c.seasons else 'Mile pace trend' }}</th><th class="num">Faster</th></tr></thead>
         <tbody>{% for m in c.improved %}<tr><td>{{ loop.index }}</td><td><a href="/athletes/{{ m.a.id }}">{{ m.a.name }}</a> <span class="small muted">{{ m.grade }}th</span>

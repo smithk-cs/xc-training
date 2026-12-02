@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ team }} improvement · {{ team_name }}{% endblock %}
+{% block content %}
+<p class="small"><a href="/races/awards?team={{ team }}&amp;season={{ season.school_year }}">← Season awards</a></p>
+<div class="form-row title-row" style="margin-bottom:8px">
+  <h1 style="margin:0">{{ team }}: last season vs this season</h1>
+  {% with base='/races/awards/compare', extra='&season=' ~ season.school_year %}{% include "_team_switch.html" %}{% endwith %}
+</div>
+<form method="get" action="/races/awards/compare" class="form-row" style="align-items:end; margin-bottom:8px">
+  <input type="hidden" name="team" value="{{ team }}">
+  <label>Season<select name="season" onchange="this.form.submit()">{% for x in seasons %}<option value="{{ x.school_year }}"{{ ' selected' if x.school_year == season.school_year }}>{{ x.label }}</option>{% endfor %}</select></label>
+  <noscript><button type="submit" class="secondary">Show</button></noscript>
+  <span class="form-row" style="margin-left:auto"><button type="button" class="secondary" onclick="window.print()">Print</button>
+    <a class="button secondary" href="/races/awards/compare?team={{ team }}&amp;season={{ season.school_year }}&amp;csv=1">Download spreadsheet</a></span>
+</form>
+<p class="muted small" style="max-width:85ch">Each athlete’s best time of {{ prev.label }} and of {{ season.label }}, adjusted for the course and weather (as on the Races page). Races at other distances count as the 5K they’re worth (by VDOT), so every row compares 5K times. Faster is the percentage less time per mile; most improved first.</p>
+<div class="card scroll">
+<table class="list sortable compact">
+  <thead><tr><th class="num">#</th><th>Athlete</th><th class="num">Grade</th><th class="num">Best {{ prev.label }}</th><th class="num">Best {{ season.label }}</th><th class="num">Faster</th></tr></thead>
+  <tbody>
+  {% for x in rows %}{% set last, now = x['last'], x['this'] %}<tr>
+    <td class="num">{% if x.pct is not none %}{{ loop.index }}{% endif %}</td>
+    <td><a href="/athletes/{{ x.a.id }}">{{ x.a.name }}</a></td>
+    <td class="num">{{ x.grade or '' }}</td>
+    <td class="num" data-sort="{{ last.pace5k if last else 99999 }}">{% if last %}<b>{{ fmt_time((last.pace5k * five_k)|round)[:-2] }}</b><div class="small muted">{{ fmt_secs(last.pace5k) }}/mi · {{ last.r.meet }}, {{ last.r.date.strftime('%b %-d') }}</div>{% else %}<span class="small muted">no race</span>{% endif %}</td>
+    <td class="num" data-sort="{{ now.pace5k }}"><b>{{ fmt_time((now.pace5k * five_k)|round)[:-2] }}</b><div class="small muted">{{ fmt_secs(now.pace5k) }}/mi · {{ now.r.meet }}, {{ now.r.date.strftime('%b %-d') }}</div></td>
+    <td class="num" data-sort="{{ x.pct if x.pct is not none else -999 }}">{% if x.pct is not none %}<b>{{ '%+.1f' % x.pct }}%</b><div class="small muted">{{ '%+d' % x.gain|round|int }} s/mi</div>{% endif %}</td>
+  </tr>{% else %}<tr><td colspan="6" class="muted">No {{ team|lower }} race results this season yet.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

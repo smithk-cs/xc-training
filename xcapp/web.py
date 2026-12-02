@@ -1079,6 +1079,36 @@ def create_app() -> FastAPI:
                       weights=AW.weights(db), season_name=A.season_for,
                       min_pct=round(AW.min_share(db) * 100))
 
+    @app.get("/races/awards/compare", response_class=HTMLResponse)
+    def race_awards_compare(request: Request, team: str = "", season: int = 0, csv: int = 0,
+                            user=Depends(any_staff, scope="function"), db: Session = Depends(get_db, scope="function")):
+        """Every athlete's best adjusted time last season and this season, and the percentage faster (awards.py)."""
+        from . import awards as AW
+        team = pick_team(team)
+        today = A.team_today()
+        seasons = AW.xc_seasons(db, today)
+        pick = next((x for x in seasons if x["school_year"] == season), seasons[0])
+        rows = AW.season_compare(db, pick, team, today)
+        if csv:
+            import csv as csvlib
+            import io
+            buf = io.StringIO()
+            w = csvlib.writer(buf)
+            w.writerow(["Athlete", "Grade", "Last season best (adjusted 5K)", "Pace per mile", "Meet", "Date",
+                        "This season best (adjusted 5K)", "Pace per mile", "Meet", "Date", "Faster (%)", "Faster (s per mile)"])
+            for x in rows:
+                last, now = x["last"], x["this"]
+                w.writerow([csv_safe(v) for v in (
+                    x["a"].name, x["grade"] or "",
+                    A.fmt_time(last["pace5k"] * 5000 / A.METERS_PER_MILE) if last else "", A.fmt_secs(last["pace5k"]) if last else "",
+                    last["r"].meet if last else "", last["r"].date.isoformat() if last else "",
+                    A.fmt_time(now["pace5k"] * 5000 / A.METERS_PER_MILE), A.fmt_secs(now["pace5k"]), now["r"].meet, now["r"].date.isoformat(),
+                    f"{x['pct']:.1f}" if x["pct"] is not None else "", f"{x['gain']:.0f}" if x["gain"] is not None else "")])
+            name = f"season-improvement-{team.lower()}-{pick['school_year']}.csv"
+            return Response(buf.getvalue(), media_type="text/csv; charset=utf-8", headers={"Content-Disposition": f'attachment; filename="{name}"'})
+        return render(request, "awards_compare.html", user, team=team, seasons=seasons, season=pick, rows=rows,
+                      prev=AW.SE.period(pick["school_year"] - 1, "xc"), five_k=5000 / A.METERS_PER_MILE)
+
     @app.get("/races", response_class=HTMLResponse)
     def races_page(request: Request, user=Depends(any_staff, scope="function"), db: Session = Depends(get_db, scope="function")):
         rows = db.scalars(select(RaceResult).options(selectinload(RaceResult.athlete))

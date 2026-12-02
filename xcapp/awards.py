@@ -151,19 +151,44 @@ def _pace5k(r: RaceResult, t: float | None) -> float | None:
     return pace if abs(r.distance_m - 5000) < 50 else A.equivalent_time(5000, A.vdot(r.distance_m, t)) / (5000 / MILE)
 
 
-def last_season_bests(db: Session, season: dict, athlete_ids: list[int]) -> dict[int, dict]:
-    """Each athlete's best adjusted mile pace in the cross country season before this one: {id: {"pace5k", "r"}}."""
-    if not athlete_ids:
+def bests_in(db: Session, period: dict, athlete_ids: list[int] | None, end: dt.date | None = None) -> dict[int, dict]:
+    """Each athlete's best adjusted mile pace (as a 5K) in a season: {id: {"pace5k", "r", "adj", "season"}}. None for
+    athlete_ids: everyone who raced."""
+    if athlete_ids is not None and not athlete_ids:
         return {}
-    prev = SE.period(season["school_year"] - 1, "xc")
-    races = db.scalars(select(RaceResult).where(RaceResult.athlete_id.in_(athlete_ids), RaceResult.date >= prev["start"],
-                                                RaceResult.date <= prev["end"])).all()
+    q = select(RaceResult).where(RaceResult.date >= period["start"], RaceResult.date <= min(period["end"], end or period["end"]))
+    if athlete_ids is not None:
+        q = q.where(RaceResult.athlete_id.in_(athlete_ids))
+    races = db.scalars(q).all()
     adj = adjusted_times(db, races)
     out: dict[int, dict] = {}
     for r in races:
-        p = _pace5k(r, adj.get(r.id) or r.time_s)
+        t = adj.get(r.id) or r.time_s
+        p = _pace5k(r, t)
         if p and (r.athlete_id not in out or p < out[r.athlete_id]["pace5k"]):
-            out[r.athlete_id] = {"pace5k": p, "r": r, "season": prev["label"]}
+            out[r.athlete_id] = {"pace5k": p, "r": r, "adj": t, "season": period["label"]}
+    return out
+
+
+def last_season_bests(db: Session, season: dict, athlete_ids: list[int]) -> dict[int, dict]:
+    """Each athlete's best adjusted mile pace in the cross country season before this one: {id: {"pace5k", "r"}}."""
+    return bests_in(db, SE.period(season["school_year"] - 1, "xc"), athlete_ids)
+
+
+def season_compare(db: Session, season: dict, team: str, today: dt.date) -> list[dict]:
+    """Every athlete on the team who raced this season: their best adjusted time last season and this season (as 5K
+    pace and 5K time) and how much faster, most improved first; athletes with no race last season last.
+    [{"a", "grade", "this", "last", "pct", "gain"}] (pct and gain None without a last season)."""
+    this = bests_in(db, season, None, end=today)
+    people = {a.id: a for a in db.scalars(select(Athlete).where(Athlete.id.in_(list(this) or [-1]), Athlete.gender == team)).all()}
+    last = bests_in(db, SE.period(season["school_year"] - 1, "xc"), list(people))
+    out = []
+    for aid, a in people.items():
+        now, prev = this[aid], last.get(aid)
+        gain = prev["pace5k"] - now["pace5k"] if prev else None
+        out.append({"a": a, "grade": grade_in(a, season["start"], today), "this": now, "last": prev, "gain": gain,
+                    "pct": 100 * gain / prev["pace5k"] if prev else None})
+    out.sort(key=lambda x: (x["pct"] is None, -(x["pct"] or 0), x["a"].last_name))
     return out
 
 

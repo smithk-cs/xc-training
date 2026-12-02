@@ -235,3 +235,26 @@ def test_improved_page_shows_last_season(session):
     page = c.get("/races/awards?season=2026").text
     assert "Best mile pace, last season → this" in page and "Best last season: 6:58/mi at Old (Sep 6, 2025). Best this season: 5:22/mi at Meet 1" in page
     assert ">no race last season</span>" in page and "Mile pace trend" in page          # freshmen keep the trend
+
+
+def test_every_athlete_last_season_vs_this(session):
+    """The full list for the banquet: every athlete who raced, best adjusted time each season, percentage faster."""
+    build(session)
+    session.add(StaffUser(username="coach1", role="coach", password_hash=hash_password("correct-horse-1")))
+    session.commit()
+    rows = AW.season_compare(session, SE.period(2026, "xc"), "Boys", TODAY)
+    st = rows[0]
+    assert st["a"].first_name == "Steady" and st["last"]["r"].meet == "Old" and round(st["pct"]) == 23
+    assert all(r["pct"] is None for r in rows[1:])                  # no race last season: listed after, no percentage
+    assert {r["a"].first_name for r in rows} >= {"Steady", "Climber", "Winner", "Other"}
+    from xcapp.web import create_app
+    c = TestClient(create_app(), follow_redirects=False)
+    csrf = re.search(r'name="csrf" value="([^"]+)"', c.get("/login").text).group(1)
+    c.post("/login", data={"csrf": csrf, "username": "coach1", "password": "correct-horse-1"})
+    assert "/races/awards/compare?team=Boys&amp;season=2026" in c.get("/races/awards?season=2026").text
+    page = c.get("/races/awards/compare?team=Boys&season=2026").text
+    assert "Boys: last season vs this season" in page and "+23." in page and "Old, Sep 6" in page and "no race" in page
+    sheet = c.get("/races/awards/compare?team=Boys&season=2026&csv=1")
+    assert sheet.headers["content-type"].startswith("text/csv") and "season-improvement-boys-2026.csv" in sheet.headers["content-disposition"]
+    lines = sheet.text.splitlines()
+    assert lines[0].startswith("Athlete,Grade,Last season best") and lines[1].startswith("Steady Test,12,") and ",Old,2025-09-06," in lines[1]
