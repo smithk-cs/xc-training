@@ -135,9 +135,10 @@ def test_shown_on_pages(monkeypatch):
     assert "Move practice indoors" in workouts and "air quality 170 (unhealthy)" in workouts    # with the weather, every day
     athlete = TestClient(app).get("/a/t0").text
     assert "practice-alert" in athlete and "feels like" in athlete                        # athletes: the heat ...
-    assert "AQI" not in athlete and "air quality" not in athlete                          # ... not the air quality
+    # ... not the air quality ("AQI" as a word: the page's random notification key can hold those letters)
+    assert not re.search(r"\bAQI\b", athlete) and "air quality" not in athlete
     from xcapp import team_calendar as TC
     db = SessionLocal()
     cal = TestClient(app).get(f"/team-calendar/{TC.token(db)}").text
     db.close()
-    assert "air quality" not in cal and "AQI" not in cal
+    assert "air quality" not in cal and not re.search(r"\bAQI\b", cal)
