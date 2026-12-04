@@ -49,7 +49,8 @@
         (user.sees("ai"), "/ai", "AI", p == '/ai')]),
       ("Admin", [
         (user.sees("sync"), "/sync", "Sync log", p == '/sync'),
-        (user.role == 'admin', "/staff", "Staff", p == '/staff')]),
+        (user.role == 'admin', "/staff", "Staff", p == '/staff'),
+        (user.role == 'admin', "/season-wrap-up", "Season wrap-up", p == '/season-wrap-up')]),
     ] %}
     {% for label, items in menu %}{% set links = items|selectattr("0")|list %}{% if links %}
     <div class="nav-group{% if links|selectattr('3')|list %} current{% endif %}">

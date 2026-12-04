@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Season wrap-up · {{ team_name }}{% endblock %}
+{% block content %}
+{% macro done(ok) %}{% if ok %}<span class="pill good">✓ Done</span>{% else %}<span class="pill">To do</span>{% endif %}{% endmacro %}
+<h1>Season wrap-up</h1>
+<p class="muted">The yearly changeover to the <b>{{ w.label }}</b> school year, step by step. Steps already done are marked; come back any time.</p>
+
+<div class="card" id="graduate">
+  <h2>1. Graduate the seniors {{ done(w.graduated) }}</h2>
+  {% if w.graduated %}
+  <p>No one from the class of {{ w.year }} (or earlier) is still on the roster.</p>
+  {% else %}
+  <p>{{ w.seniors|length }} athlete{{ 's' if w.seniors|length != 1 }} in the class of {{ w.year }}{% if w.seniors|selectattr('grad_year', 'lt', w.year)|list %} or earlier{% endif %}:
+    {% for a in w.seniors %}<a href="/athletes/{{ a.id }}">{{ a.name }}</a>{{ ', ' if not loop.last }}{% endfor %}.</p>
+  <p class="small muted">This happens on its own on July 1. Moving them now takes them off the roster and team numbers; their records stay as team history on the Athletes page (Alumni), and their Garmin connections end overnight.</p>
+  {% if w.can_graduate %}
+  <form method="post" action="/season-wrap-up/graduate" onsubmit="return confirm('Move {{ w.seniors|length }} senior{{ 's' if w.seniors|length != 1 }} to alumni now?')">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit">Graduate them now</button></form>
+  {% else %}
+  <p class="small">You can move them early once track ends ({{ w.track_end.strftime('%b %-d, %Y') }}).</p>
+  {% endif %}
+  {% endif %}
+</div>
+
+<div class="card" id="dates">
+  <h2>2. Set the {{ w.label }} season dates {{ done(w.dates_saved) }}</h2>
+  <table class="list compact"><thead><tr><th>Season</th><th>Starts</th><th>Ends</th><th></th></tr></thead><tbody>
+  {% for p in w.periods %}<tr><td>{{ p.name }}</td><td>{{ p.start.strftime('%a %b %-d, %Y') }}</td><td>{{ p.end.strftime('%a %b %-d, %Y') }}</td>
+    <td>{% if p.kind in w.saved_kinds %}<span class="pill good">saved</span>{% else %}<span class="pill">usual dates</span>{% endif %}</td></tr>{% endfor %}
+  </tbody></table>
+  <p><a href="/calendar#seasons">{{ 'Change' if w.dates_saved else 'Set' }} the dates on the Calendar page</a>{% if not w.dates_saved %} <span class="small muted">(check them and press Save {{ w.label }}, even if the usual dates are right)</span>{% endif %}</p>
+</div>
+
+<div class="card" id="links">
+  <h2>3. Send new athletes their page links {{ done(w.links_done) }}</h2>
+  {% if w.to_send %}
+  <p>{{ w.to_send|length }} athlete{{ 's' if w.to_send|length != 1 }} on the team {{ 'have' if w.to_send|length != 1 else 'has' }} an email but no link sent yet:
+    {% for a in w.to_send %}<a href="/athletes/{{ a.id }}">{{ a.name }}</a>{{ ', ' if not loop.last }}{% endfor %}.</p>
+  <form method="post" action="/athletes/email-links"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="which" value="new">
+    <input type="hidden" name="from" value="wrap-up"><button type="submit">Email {{ w.to_send|length }} link{{ 's' if w.to_send|length != 1 }}</button></form>
+  {% else %}
+  <p>Everyone on the team with an email has been sent their link.</p>
+  {% endif %}
+  {% if w.no_email %}<p class="small">{{ w.no_email|length }} on the team {{ 'have' if w.no_email|length != 1 else 'has' }} no email yet:
+    {% for a in w.no_email %}<a href="/athletes/{{ a.id }}">{{ a.name }}</a>{{ ', ' if not loop.last }}{% endfor %}. Add emails on the <a href="/athletes#links">Athletes page</a>.</p>{% endif %}
+</div>
+
+<div class="card" id="challenge">
+  <h2>4. Set up the summer mileage challenge {{ done(w.challenge_done) }}</h2>
+  {% if w.challenge %}
+  <p><a href="/challenge?id={{ w.challenge.id }}">{{ w.challenge.name }}</a>: {{ w.challenge.start_date.strftime('%b %-d') }} to {{ w.challenge.end_date.strftime('%b %-d, %Y') }}.</p>
+  {% else %}
+  <p>Summer base {{ w.year }}: {{ w.summer.start.strftime('%b %-d') }} to {{ w.summer.end.strftime('%b %-d, %Y') }}{% if not w.dates_saved %} <span class="small muted">(the usual dates; set step 2 first if they change)</span>{% endif %}.</p>
+  <form method="post" action="/season-wrap-up/challenge"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <button type="submit">Set up the challenge for these dates</button></form>
+  <p class="small muted">You can add a goal or squad totals on the Challenge page afterward.</p>
+  {% endif %}
+</div>
+{% endblock %}

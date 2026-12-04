@@ -766,7 +766,7 @@ def create_app() -> FastAPI:
         else:
             flash(request, f"Emailed {sent} page link{'s' if sent != 1 else ''}." + (f" {failed} not sent: {last_err}" if failed else ""),
                   "error" if failed and not sent else "ok")
-        return back("/athletes#links")
+        return back("/season-wrap-up#links" if f.get("from") == "wrap-up" else "/athletes#links")
 
     @app.post("/athletes/{athlete_id}/upload")
     async def athlete_upload_staff(request: Request, athlete_id: int, user=Depends(coach_or_admin, scope="function"), db: Session = Depends(get_db, scope="function")):
@@ -2595,6 +2595,9 @@ def create_app() -> FastAPI:
     from . import push_web, pacing_web, return_web, wellness_web, reflections_web, attendance_web, challenge_web, time_trials_web
     time_trials_web.register(app, SimpleNamespace(render=render, flash=flash, back=back, get_db=get_db, form_checked=form_checked,
                                                   any_staff=any_staff, coach_or_admin=coach_or_admin))
+    from . import wrap_up_web
+    wrap_up_web.register(app, SimpleNamespace(render=render, flash=flash, back=back, get_db=get_db, form_checked=form_checked,
+                                              admin=staff("admin")))
     challenge_web.register(app, SimpleNamespace(render=render, flash=flash, back=back, get_db=get_db, form_checked=form_checked,
                                                 any_staff=any_staff, coach_or_admin=coach_or_admin))
     attendance_web.register(app, SimpleNamespace(render=render, flash=flash, back=back, get_db=get_db, form_checked=form_checked,
