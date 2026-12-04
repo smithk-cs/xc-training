@@ -2,7 +2,7 @@
 {% block title %}Time trials · {{ team_name }}{% endblock %}
 {% block content %}
 <h1>Time trials</h1>
-<p class="muted" style="max-width:80ch">Time trials at {{ place }}, at any distance, as many in a day as you like. Each gets the weather at its start time (a forecast before, what happened after), and each time shows its pace, the time adjusted for heat and humidity, and its VDOT. Trials from 1500 m to 10K count toward athletes’ VDOT like races.</p>
+<p class="muted" style="max-width:80ch">Time trials at {{ place }}, at any distance, as many in a day as you like. Each gets the weather at its start time (a forecast before, what happened after), and each time shows its pace, the time adjusted for heat and humidity, and its VDOT. Trials from 800 m to 10K count toward athletes’ VDOT like races.</p>
 {% if can_edit %}
 <details class="card fold-card" id="add"{% if not days %} open{% endif %}><summary><h2>Add a time trial</h2></summary>
   <form method="post" action="/time-trials" style="display:flex; flex-direction:column; gap:10px">

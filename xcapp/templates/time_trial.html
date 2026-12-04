@@ -17,7 +17,7 @@
   {% for x in rows %}<tr><td class="num">{{ x.place }}</td><td><a href="/athletes/{{ x.r.athlete_id }}">{{ x.r.athlete.name }}</a></td><td class="num"><b>{{ fmt_time(x.time) }}</b></td>
     <td class="num">{{ fmt_secs(x.pace) }}</td><td class="num">{{ fmt_time(x.adjusted) if x.adjusted else '' }}</td><td class="num">{{ '%.1f' % x.vdot if x.vdot else '' }}</td></tr>{% endfor %}
   </tbody></table>
-  {% if t.distance_m < 1500 or t.distance_m > 10000 %}<p class="small muted">VDOT is worked out for 1500 m to 10K, so this trial doesn’t change athletes’ VDOT.</p>{% endif %}
+  {% if t.distance_m < 800 or t.distance_m > 10000 %}<p class="small muted">VDOT is worked out for 800 m to 10K, so this trial doesn’t change athletes’ VDOT.</p>{% endif %}
 </div>
 {% endif %}
 {% if can_edit %}

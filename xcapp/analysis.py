@@ -453,13 +453,13 @@ def group_for(v: float | None, gender: str, groups: list[TrainingGroup]) -> str:
     return best
 
 
-VDOT_MIN_M, VDOT_MAX_M = 1500, 10000   # race distances the VDOT formula is used for
+VDOT_MIN_M, VDOT_MAX_M = 800, 10000   # race distances the VDOT formula is used for
 VDOT_MIN, VDOT_MAX = 20, 90             # coach-set VDOT limits
 
 
 def latest_races(db: Session, since: dt.date, as_of: dt.date) -> dict[int, tuple[float, str, dt.date]]:
     """athlete id -> (VDOT, description, date) from their fastest race or time trial in the window (the highest VDOT),
-    at any distance from 1500 m to 10K (benchmark results, and meet results at other distances such as 4K). Equal
+    at any distance from 800 m to 10K (benchmark results, and meet results at other distances such as 4K). Equal
     VDOTs: the more recent."""
     found: dict[int, tuple[dt.date, float, str]] = {}
 

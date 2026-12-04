@@ -5,7 +5,7 @@
 <div class="form-row title-row" style="justify-content:space-between; margin-bottom:6px"><h1 style="margin:0">Races</h1>
   {% if user.role != 'trainer' %}<form method="post" action="/weather/update" class="inline" title="Race-day temperature, dew point, wind and pressure for every race already run, from each course’s map location (only empty fields), and forecasts for upcoming meets. This also runs every night."><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="next" value="/races"><button type="submit" class="secondary">Fill in race-day weather</button></form>{% endif %}</div>
 <p><a class="button secondary" href="/races/awards">Season awards: MVP and most improved</a></p>
-<p class="muted">Every meet your athletes ran, at each race’s real distance. Each athlete’s VDOT and running group come from their fastest race in the past year (1500 m to 10K), shown on the <a href="/vdot">VDOT</a> page.</p>
+<p class="muted">Every meet your athletes ran, at each race’s real distance. Each athlete’s VDOT and running group come from their fastest race in the past year (800 m to 10K), shown on the <a href="/vdot">VDOT</a> page.</p>
 {% if user.role != 'trainer' %}
 <details class="card fold-card">
   <summary><h2>Import race results</h2></summary>

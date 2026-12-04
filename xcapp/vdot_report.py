@@ -14,7 +14,7 @@ KINDS = (("up", "Up"), ("same", "No change"), ("down", "Down"), ("new", "No earl
 
 
 def meets(db: Session, today: dt.date) -> list[dict]:
-    """Meets with results at a VDOT distance (1500 m to 10K), newest first."""
+    """Meets with results at a VDOT distance (800 m to 10K), newest first."""
     rows = db.execute(select(RaceResult.date, RaceResult.meet).where(
         RaceResult.date <= today, RaceResult.distance_m >= A.VDOT_MIN_M, RaceResult.distance_m <= A.VDOT_MAX_M,
         RaceResult.time_s > 0).distinct()).all()

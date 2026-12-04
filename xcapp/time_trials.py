@@ -1,7 +1,7 @@
 """Time trials at practice: any distance in meters, miles or kilometers, several on one day, each with its start time
 and the weather then at the practice place (Jesuit High School unless the calendar's practice place is changed). Each
 time shows its pace, the time adjusted for heat and humidity (as race results are, courses.adjusted_time, with no
-course correction: it's the school's own track or loop), and its VDOT. Trials from 1500 m to 10K count toward VDOT
+course correction: it's the school's own track or loop), and its VDOT. Trials from 800 m to 10K count toward VDOT
 like races (analysis.latest_races)."""
 from __future__ import annotations
 

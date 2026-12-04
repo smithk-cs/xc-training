@@ -4,9 +4,13 @@
   <label>Start<input type="time" name="start_time" value="{{ t.start_time if t else '15:30' }}" required></label>
   <label>Distance<input type="number" name="distance_value" step="any" min="0.1" inputmode="decimal" required value="{{ '%g' % t.distance_value if t else '' }}" placeholder="1600" style="width:7em"></label>
   <label>Unit<select name="distance_unit">{% for k, (word, _) in units.items() %}<option value="{{ k }}"{% if t and t.distance_unit == k %} selected{% endif %}>{{ word }}</option>{% endfor %}</select></label>
+  {% if not t %}<span class="quick-dist small" style="display:flex; gap:6px; align-self:center">{% for m in (800, 1600, 3200) %}<button type="button" class="secondary" data-meters="{{ m }}">{{ m }} m</button>{% endfor %}</span>{% endif %}
   <label>Team<select name="team">{% for x in ('All', 'Boys', 'Girls') %}<option{% if t and t.team == x %} selected{% endif %}>{{ x }}</option>{% endfor %}</select></label>
 </div>
 <div class="form-row" style="align-items:flex-end">
   <label style="flex:1">Name <span class="small muted">(optional)</span><input name="name" maxlength="80" value="{{ t.name if t else '' }}" placeholder="Varsity 3K time trial"></label>
   <label style="flex:1">Note <span class="small muted">(optional)</span><input name="note" maxlength="300" value="{{ t.note if t else '' }}" placeholder="Track, lanes 1-2"></label>
 </div>
+{% if not t %}<script>document.querySelectorAll('.quick-dist button').forEach(function (b) { b.addEventListener('click', function () {
+  var f = b.closest('form'); f.querySelector('[name=distance_value]').value = b.dataset.meters; f.querySelector('[name=distance_unit]').value = 'm';
+  if (!f.querySelector('[name=name]').value) f.querySelector('[name=name]').placeholder = b.dataset.meters + ' m time trial'; }); });</script>{% endif %}

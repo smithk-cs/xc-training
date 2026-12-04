@@ -2,8 +2,8 @@
 {% block title %}VDOT update · {{ team_name }}{% endblock %}
 {% block content %}
 <div class="form-row title-row" style="justify-content:space-between"><h1 style="margin:0">VDOT update</h1><a class="small no-print" href="/reports">‹ Reports</a></div>
-<p class="small muted">Each runner’s VDOT on the comparison day against the VDOT from their result at the meet (on the team’s VDOT table). Results from 1500 m to 10K count; a runner in two races that day counts their faster effort.</p>
-{% if not choices %}<div class="card"><p class="muted">No meet results yet at a distance VDOT uses (1500 m to 10K).</p></div>{% else %}
+<p class="small muted">Each runner’s VDOT on the comparison day against the VDOT from their result at the meet (on the team’s VDOT table). Results from 800 m to 10K count; a runner in two races that day counts their faster effort.</p>
+{% if not choices %}<div class="card"><p class="muted">No meet results yet at a distance VDOT uses (800 m to 10K).</p></div>{% else %}
 <form method="get" class="card form-row no-print" id="vdot-form">
   <label style="flex:2">Meet<select name="race" id="vr-race">{% for m in choices %}<option value="{{ m.key }}" data-before="{{ (m.date - timedelta(days=1)).isoformat() }}"{{ ' selected' if pick and m.key == pick.key }}>{{ m.date.strftime('%b %-d, %Y') }} · {{ m.meet }}</option>{% endfor %}</select></label>
   <label>Compare with VDOT on<input type="date" name="before" id="vr-before" value="{{ before.isoformat() }}"></label>

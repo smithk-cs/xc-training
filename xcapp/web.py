@@ -31,6 +31,7 @@ from . import ai as AI
 from . import form_plan as FP
 from . import season_plan as SPL
 from . import analysis as A
+from . import track as TK
 from . import courses as CS
 from . import flyover as FLY
 from . import points as PT
@@ -649,7 +650,7 @@ def create_app() -> FastAPI:
                       goals=sorted(a.goals, key=lambda g: (g.season, g.event)), show_notes=user.role in ("admin", "trainer"),
                       checkins=WL.for_athlete(db, a.id, A.team_today()), ws=WL, wl=WL.label,
                       race_reflections=sorted(RF.by_race(db, a.id).values(), key=lambda x: x.race.date, reverse=True)[:12],
-                      happy_label=lambda n: dict(RF.HAPPY).get(n, ""), trials=TT.for_athlete(db, a.id))
+                      happy_label=lambda n: dict(RF.HAPPY).get(n, ""), trials=(trials := TT.for_athlete(db, a.id)), track=TK.bests(races, trials))
 
     @app.post("/athletes/{athlete_id}/edit")
     async def athlete_edit(request: Request, athlete_id: int, user=Depends(coach_or_admin, scope="function"), db: Session = Depends(get_db, scope="function")):

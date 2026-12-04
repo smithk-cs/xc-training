@@ -1,0 +1,15 @@
+{# An athlete's track bests (track.bests). `staff` for the coach's athlete page. #}
+{% if track %}
+<section class="{{ 'card' if staff is defined and staff else 'panel' }}" id="track-bests" aria-labelledby="tb-h">
+  <div class="panel-head"><h2 id="tb-h" style="margin:0">Track bests</h2><span class="muted small">{{ track.season }}</span></div>
+  <div class="facts">
+    {% for r in track.rows %}
+    <div><span class="k">{{ r.event }}</span>
+      {% if r.sb %}<span class="big">{{ fmt_time(r.sb.time) }}</span><span class="small muted">{{ r.sb.where }}, {{ r.sb.date.strftime('%b %-d') }}</span>{% else %}<span class="big muted">–</span>{% endif %}
+      {% if r.pr and (not r.sb or r.pr.time < r.sb.time) %}<span class="small">PR {{ fmt_time(r.pr.time) }} <span class="muted">({{ r.pr.date.strftime('%b %Y') }})</span></span>{% elif r.sb %}<span class="small"><span class="pill good">PR</span></span>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  <p class="small muted" style="margin:6px 0 0">Best {{ track.season }} times from meets and time trials; PR is the best in any track season.</p>
+</section>
+{% endif %}

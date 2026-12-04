@@ -13,6 +13,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
 from . import analysis as A
+from . import track as TK
 from . import courses as CS
 from . import form_plan as FP
 from . import garmin as G
@@ -129,7 +130,7 @@ def register(app, h: SimpleNamespace) -> None:
                       areas=BODY_AREAS, token=token, today=today.isoformat(), push_key=PU.public_key(db),
                       push_phones=len(PU.subscriptions(db, [a.id])), rtr=return_view(db, a, today),
                       checkin=next(iter(WL.for_athlete(db, a.id, today, days=1)), None), ws=WL, wl=WL.label,
-                      challenge=challenge_bits(db, a, today), trials=TT.for_athlete(db, a.id), **reflection_bits(db, a, races, today))
+                      challenge=challenge_bits(db, a, today), trials=(trials := TT.for_athlete(db, a.id)), track=TK.bests(races, trials), **reflection_bits(db, a, races, today))
 
     @app.post("/a/{token}/connect")
     async def athlete_connect(request: Request, token: str, db: Session = Depends(get_db, scope="function")):
